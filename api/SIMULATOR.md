@@ -6,7 +6,7 @@ This is a learning project with synthetic reservations. No restaurant is connect
 
 ## Run on Windows in VS Code
 
-Unzip, open the GhostOrder folder and open Terminal → New Terminal. With Python 3.12 installed, run in PowerShell:
+Unzip, open the GhostOrder folder and open Terminal → New Terminal and change into the api directory with `cd api`. With Python 3.12 installed, run in PowerShell:
 
 ~~~powershell
 py -3.12 -m venv .venv

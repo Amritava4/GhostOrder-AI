@@ -7,7 +7,7 @@
 <div class="notice">Public browser demo · Offline rules and SQLite · No real bookings or live LLM calls</div>
 <div class="grid"><section class="card"><div class="eyebrow">01 / Request</div><h2>Prepare a booking</h2>
 <label for="message">Fictional guest message</label><textarea id="message" maxlength="400" rows="3">Book a table for 6 on 2028-09-18 at 20:00</textarea>
-<button id="extract">Extract details</button><div id="proposal" class="box" aria-live="polite">Loading SQLite…</div>
+<button id="extract" disabled>Extract details</button><div id="proposal" class="box" aria-live="polite">Loading SQLite…</div>
 <label for="fault">Simulated condition</label><select id="fault"><option value="none">Normal booking</option><option value="rollback">Transaction rolled back</option><option value="wrong_party">Wrong party size</option><option value="wrong_time">Wrong time</option><option value="pending">Pending approval</option><option value="timeout">Lost acknowledgement after commit</option></select>
 <div class="actions"><button id="run" disabled>Approve &amp; run</button><button id="replay" class="secondary" disabled>Replay ID</button></div><p id="error" role="alert"></p></section>
 <section class="card" aria-live="polite"><div class="eyebrow">02 / Evidence</div><h2>Verification <span id="verdict" class="badge">Ready</span></h2>

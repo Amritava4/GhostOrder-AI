@@ -55,7 +55,7 @@ async function refresh() {
                 select.add(new Option(f, f));
             row.append(select);
         }
-        for (const action of t.state === 'review' ? ['resolve'] : t.state === 'open' ? (t.proposal ? ['approve', 'dismiss'] : ['dismiss']) : []) {
+        for (const action of t.state === 'processing' ? ['recover'] : t.state === 'review' ? ['resolve'] : t.state === 'open' ? (t.proposal ? ['approve', 'dismiss'] : ['dismiss']) : []) {
             bind(line(row, 'button', action), async () => { await request('/decision/' + t.id, { action, fault: select.value || 'none' }); await refresh(); });
         }
         if (t.regression_labeled)

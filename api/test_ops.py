@@ -228,3 +228,24 @@ def test_model_cannot_invent_missing_time(monkeypatch):
     data = c.post("/intake", headers=h, json={"message": "Could we get a table?", "ai": True}).json()
     assert data["proposal"] is None
     assert data["reason"] == "Explicit year and time required"
+
+
+def test_processing_recovery():
+    from sqlalchemy import text
+    case = c.post("/intake", headers=h, json={"message": msg}).json()
+    path = "/decision/" + case["id"]
+    original = c.post(path, headers=h, json={"action": "approve"}).json()
+    assert original["state"] == "closed"
+    original["pending_fault"] = "none"
+    with app.engine.begin() as conn:
+        import json
+        conn.execute(text("UPDATE cases SET state='processing',payload=:p WHERE id=:id"),
+                     {"p": json.dumps(original), "id": case["id"]})
+    recovered = c.post(path, headers=h, json={"action": "recover"})
+    assert recovered.status_code == 200
+    assert recovered.json()["state"] == "closed"
+    assert recovered.json()["result"]["verdict"] == "verified"
+    assert c.post(path, headers=h, json={"action": "recover"}).status_code == 409
+
+def test_blank_intake():
+    assert c.post("/intake", headers=h, json={"message": "   "}).status_code == 422

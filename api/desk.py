@@ -36,7 +36,7 @@ class Incoming(BaseModel):
 
 
 class Decision(BaseModel):
-    action: Literal["approve", "dismiss", "resolve"]
+    action: Literal["approve", "dismiss", "resolve", "recover"]
     fault: Literal[
         "none", "rollback", "timeout", "pending", "wrong_party", "wrong_time"
     ] = "none"
@@ -163,6 +163,8 @@ def install(app, engine, Details, Run, run, propose, Message):
     async def ingest(i, source, persist=True, context=None):
         start = time.monotonic()
         msg = i.message.strip()
+        if not msg:
+            raise HTTPException(422, "Message must not be blank")
         steps = []
         usage = [0, 0]
         candidate = None
@@ -426,10 +428,16 @@ def install(app, engine, Details, Run, run, propose, Message):
             if not row:
                 raise HTTPException(404)
             case = json.loads(row.payload)
-            expected = "review" if d.action == "resolve" else "open"
+            expected = "processing" if d.action == "recover" else "review" if d.action == "resolve" else "open"
+            if d.action == "recover":
+                if row.state != "processing" or "pending_fault" not in case:
+                    raise HTTPException(409)
+            if d.action == "approve":
+                case["pending_fault"] = d.fault
+                c.execute(text("UPDATE cases SET payload=:p WHERE id=:id AND state='open'"), dict(p=json.dumps(case), id=str(key)))
             if d.action == "approve" and not case["proposal"]:
                 raise HTTPException(409, "No validated proposal")
-            if (
+            if d.action != "recover" and (
                 c.execute(
                     text(
                         "UPDATE cases SET state='processing' WHERE id=:id AND state=:state"
@@ -440,9 +448,10 @@ def install(app, engine, Details, Run, run, propose, Message):
             ):
                 raise HTTPException(409)
         state = "closed"
-        if d.action == "approve":
-            result = run(Run(**case["proposal"], key=key, fault=d.fault))
-            case["fault"] = d.fault
+        if d.action in ("approve", "recover"):
+            fault = case.pop("pending_fault")
+            result = run(Run(**case["proposal"], key=key, fault=fault))
+            case["fault"] = fault
             case["result"] = result
             if result["verdict"] != "verified":
                 state = "review"

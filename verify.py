@@ -16,4 +16,5 @@ with TemporaryDirectory() as temp:
     env["TEST_DATABASE_URL"] = "sqlite:///" + (Path(temp) / "sandbox.db").as_posix()
     run([sys.executable, "-m", "pytest", "-q"], cwd=root/"api", env=env, check=True)
     run(["node", "tests.mjs"], cwd=root/"live", env=env, check=True)
+    run(["node", "--test", "test.mjs"], cwd=root/"site", env=env, check=True)
 print("Both offline suites passed.")

@@ -267,6 +267,7 @@ Book a table for 6 on 2028-09-18 at 20:00</textarea>
         done(j);
       } catch (e) {
         show("err", e.message);
+        if (path === "/run") show("verdict", "Unavailable");
       } finally {
         lock(false);
       }

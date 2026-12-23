@@ -1,3 +1,15 @@
+async function readLimited(req){
+ const reader=req.body?.getReader();
+ if(!reader)return null;
+ const chunks=[];let size=0;
+ try{
+  for(;;){const {done,value}=await reader.read();if(done)break;
+   size+=value.byteLength;if(size>2048){await reader.cancel();return null}chunks.push(value)}
+  const bytes=new Uint8Array(size);let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
+  return JSON.parse(new TextDecoder().decode(bytes));
+ }catch{return null}
+}
 async function extract(req,env,text){
  const token=req.headers.get('X-Demo-Token');
  if(!env.DEMO_TOKEN||!token)return Response.json({detail:'Private token required'},{status:403});
@@ -53,7 +65,8 @@ export default {async fetch(req,env){
  if(req.method!=='POST'||!['/run','/propose'].includes(path))return new Response('Not found',{status:404});
  if(!req.headers.get('content-type')?.includes('application/json')||Number(req.headers.get('content-length'))>2048)return new Response(null,{status:400});
  try{
- const data=await req.json();
+ const data=await readLimited(req);
+ if(!data||typeof data!=='object'||Array.isArray(data))return Response.json({detail:'Invalid body'},{status:400});
  if(path==='/propose'&&data.mode==='gemini'&&typeof data.text==='string'&&data.text.length<=400)return extract(req,env,data.text);
  const result=path==='/run'?await run(data,env.DB):typeof data.text==='string'&&data.text.length<=400?propose(data.text):null;
  return result?Response.json(result):Response.json({detail:'Check request fields.'},{status:400});

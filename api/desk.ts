@@ -30,7 +30,7 @@ async function refresh(){
  const row=line(card,'section','')
  const select=document.createElement('select');select.setAttribute('aria-label','Test condition')
  if(t.state==='open'&&t.proposal){for(const f of ['none','rollback','timeout','pending','wrong_party','wrong_time'])select.add(new Option(f,f));row.append(select)}
- for(const action of t.state==='review'?['resolve']:t.state==='open'?(t.proposal?['approve','dismiss']:['dismiss']):[]){
+ for(const action of t.state==='processing'?['recover']:t.state==='review'?['resolve']:t.state==='open'?(t.proposal?['approve','dismiss']:['dismiss']):[]){
  bind(line(row,'button',action),async()=>{await request('/decision/'+t.id,{action,fault:select.value||'none'});await refresh()})}
  if(t.regression_labeled) line(card,'small','Regression label saved')
  else if(t.state==='review'||t.state==='closed'){
