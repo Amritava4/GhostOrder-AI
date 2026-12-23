@@ -24,6 +24,8 @@ jobs:
           node-version: 24
       - run: npx -y -p typescript@5.9.3 tsc api/desk.ts --target ES2022 --strict --skipLibCheck && git diff --exit-code api/desk.js
       - run: docker build -t ghostorder api
+      - run: npm ci
+        working-directory: site
       - run: python verify.py
       - run: python evaluate.py
         working-directory: api
