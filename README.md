@@ -8,6 +8,8 @@ follow verification of committed state.
 [Technical audit](AUDIT.md) · [Verification record](VERIFICATION.md) ·
 [Deployment guide](DEPLOYMENT.md)
 
+![Verification](https://github.com/Amritava4/GhostOrder-AI/actions/workflows/check.yml/badge.svg)
+
 ## Try the demo
 
 1. Extract a fictional booking request.
@@ -54,6 +56,19 @@ python -m http.server 8080 --directory dist
 Open http://localhost:8080. For the Python desk, follow the Windows setup in
 `Start.ps1` or run Uvicorn from `api/` with a private `DEMO_TOKEN` and open
 `/desk`. See [DEPLOYMENT.md](DEPLOYMENT.md) for configuration.
+
+## Run the published container
+
+The full Python service is available as a container image. Run it locally with
+a private desk token, then open `http://localhost:8000/desk`.
+
+```powershell
+$env:DEMO_TOKEN = [guid]::NewGuid().ToString("N")
+docker run --rm -p 127.0.0.1:8000:8000 -e DEMO_TOKEN -e PRIVATE_SIMULATOR=1 ghcr.io/amritava4/ghostorder-ai:latest
+```
+
+The default SQLite database is ephemeral. Configure a dedicated database and
+server-side provider secrets for a hosted service.
 
 ## Verification
 
