@@ -1,0 +1,15 @@
+*.db*
+.env*
+.venv/
+.venv312/
+.runtime/
+.uv-cache/
+__pycache__/
+.pytest_cache/
+live/dist/
+site/dist/
+node_modules/
+
+.terraform/
+*.tfstate*
+*.tfvars*

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="GhostOrder AI reservation verification sandbox. Inspect SQL evidence and simulated booking failures.">
+<title>GhostOrder AI · Reservation assurance</title><link rel="stylesheet" href="./style.css"></head>
+<body><header><nav><strong>◈ GhostOrder AI</strong><span>Interactive sandbox</span></nav></header>
+<main><div class="hero"><div class="eyebrow">Restaurant agent reliability</div><h1>Reservation assurance</h1><p>Explore how a booking agent checks committed SQL state before releasing a confirmation.</p></div>
+<div class="notice">Public browser demo · Offline rules and SQLite · No real bookings or live LLM calls</div>
+<div class="grid"><section class="card"><div class="eyebrow">01 / Request</div><h2>Prepare a booking</h2>
+<label for="message">Fictional guest message</label><textarea id="message" maxlength="400" rows="3">Book a table for 6 on 2028-09-18 at 20:00</textarea>
+<button id="extract">Extract details</button><div id="proposal" class="box" aria-live="polite">Loading SQLite…</div>
+<label for="fault">Simulated condition</label><select id="fault"><option value="none">Normal booking</option><option value="rollback">Transaction rolled back</option><option value="wrong_party">Wrong party size</option><option value="wrong_time">Wrong time</option><option value="pending">Pending approval</option><option value="timeout">Lost acknowledgement after commit</option></select>
+<div class="actions"><button id="run" disabled>Approve &amp; run</button><button id="replay" class="secondary" disabled>Replay ID</button></div><p id="error" role="alert"></p></section>
+<section class="card" aria-live="polite"><div class="eyebrow">02 / Evidence</div><h2>Verification <span id="verdict" class="badge">Ready</span></h2>
+<h3>Draft</h3><div id="draft" class="box">Awaiting simulation</div><h3>Stored SQL record</h3><div id="record" class="box">Awaiting simulation</div>
+<h3>Guest reply</h3><div id="reply" class="box dark">Awaiting simulation</div><h3>Trace</h3><ol id="trace"></ol><p id="timing"></p></section></div>
+<section class="card evaluation"><div class="eyebrow">03 / Evaluation</div><h2>Fault suite</h2><p>Run all six scenarios against disposable in-memory SQLite and compare expected and actual verdicts.</p>
+<button id="evaluate" disabled>Run evaluation</button><div id="results" aria-live="polite"></div></section>
+<footer>GhostOrder AI · Synthetic data only. The full Python staff desk and optional Gemini integrations are available in the source repository.</footer>
+</main><script src="./sql-wasm.js"></script><script type="module" src="./app.mjs"></script></body></html>

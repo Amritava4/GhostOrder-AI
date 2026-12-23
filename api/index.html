@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>GhostOrder | Reservation lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f3f5f0;
+      color: #152e29;
+      margin: 0;
+      font: 16px/1.48 system-ui;
+    }
+    main,
+    nav {
+      width: min(1080px, 92%);
+      margin: auto;
+    }
+    header {
+      background: #10372f;
+      color: white;
+    }
+    nav,
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav {
+      padding: 20px 0;
+    }
+    nav strong {
+      font-size: 21px;
+      letter-spacing: -0.8px;
+    }
+    nav span {
+      color: #ceefad;
+    }
+    h1 {
+      font: normal clamp(32px, 5vw, 52px) Georgia;
+      margin: 36px 0 6px;
+      letter-spacing: -1.5px;
+    }
+    p {
+      margin: 4px 0 20px;
+    }
+    small,
+    label,
+    .tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    small,
+    label {
+      color: #53655f;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    article {
+      background: white;
+      padding: 24px;
+      border: 1px solid #dae1db;
+      border-radius: 18px;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 0 0 18px;
+    }
+    label {
+      display: block;
+      margin-top: 14px;
+    }
+    input,
+    textarea,
+    select,
+    button {
+      font: inherit;
+      border: 1px solid #cbd5cc;
+      border-radius: 8px;
+      padding: 10px;
+      width: 100%;
+      margin: 6px 0;
+    }
+    button {
+      background: #114c40;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background: #216352;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button.alt {
+      background: #dfefda;
+      color: #183b31;
+    }
+    .box {
+      background: #f1f5f0;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+    #verdict {
+      padding: 6px 12px;
+      background: #f0efea;
+      border-radius: 20px;
+    }
+    #verdict.verified {
+      background: #c6f2bb;
+    }
+    #verdict.blocked,
+    #verdict.review {
+      background: #ffdfc7;
+    }
+    ol {
+      padding-left: 22px;
+      font-size: 14px;
+    }
+    footer {
+      padding: 24px 0;
+      color: #52665e;
+      font-size: 14px;
+    }
+    #err {
+      color: #933c1c;
+    }
+    summary {
+      cursor: pointer;
+    }
+    @media (max-width: 760px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <a href="/desk" style="color:white">Staff desk</a><strong>◈ &nbsp; GhostOrder</strong
+      ><span class="tag">Reservation lab &nbsp; / &nbsp; Sandbox</span>
+    </nav>
+  </header>
+  <main>
+    <h1>Can we confirm this booking?</h1>
+    <p>
+      Simulate a restaurant request and compare the proposed reply with the
+      committed database record.
+    </p>
+    <section>
+      <article>
+        <h2>01 &nbsp; Create a test</h2>
+        <label for="mode">Extraction method</label
+        ><select id="mode">
+          <option value="rules">Offline · exact template</option>
+          <option value="gemini">Gemini · structured output</option>
+        </select>
+        <input
+          type="password"
+          id="token"
+          placeholder="Private demo token"
+          aria-label="Private demo token"
+        />
+        <label for="msg">Guest message</label
+        ><textarea id="msg" rows="2" maxlength="400">
+Book a table for 6 on 2028-09-18 at 20:00</textarea>
+        <button class="alt" id="parse">Extract booking details</button>
+        <div id="proposal" class="box">
+          Extract details to review them before writing.
+        </div>
+        <label for="fault">Simulated condition</label
+        ><select id="fault">
+          <option value="rollback">Transaction rolled back</option>
+          <option value="none">Normal booking</option>
+          <option value="wrong_party">Wrong party size</option>
+          <option value="wrong_time">Wrong time</option>
+          <option value="pending">Pending approval</option>
+          <option value="timeout">Lost acknowledgement after commit</option>
+        </select>
+        <button id="run" disabled>Approve &amp; run simulation</button
+        ><button id="retry" class="alt" disabled>Replay same request ID</button>
+        <div id="err" role="alert"></div>
+      </article>
+      <article aria-live="polite">
+        <div class="row">
+          <h2>02 &nbsp; Verification</h2>
+          <b id="verdict" class="tag">Ready</b>
+        </div>
+        <small>Simulated draft · withheld until verified</small>
+        <div class="box" id="draft">—</div>
+        <small>Database evidence</small>
+        <div class="box" id="record">—</div>
+        <small>Guest sees</small>
+        <div class="box" id="reply">—</div>
+        <small>Trace</small>
+        <ol id="trace"></ol>
+        <div id="stats"></div>
+        <details>
+          <summary>Raw run data</summary>
+          <div class="box" id="raw"></div>
+        </details>
+      </article>
+    </section>
+    <footer>
+      Use fictional data only. No real reservations. Each new run uses a fresh
+      ID. Replay reuses the last ID. Timings exclude extraction.
+    </footer>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id),
+      show = (id, t) => (el(id).textContent = t);
+    let details = null,
+      last = null,
+      busy = false;
+    function lock(b) {
+      busy = b;
+      for (const id of ["mode", "msg", "token", "parse", "fault"])
+        el(id).disabled = b;
+      el("run").disabled = b || !details;
+      el("retry").disabled = b || !last;
+    }
+    function reset() {
+      last = details = null;
+      show("proposal", "Extract details to review them before writing.");
+      lock(false);
+    }
+    el("mode").onchange = el("msg").oninput = reset;
+    el("fault").onchange = () => {
+      last = null;
+      lock(false);
+    };
+    async function post(path, data, done) {
+      if (busy) return;
+      lock(true);
+      show("err", "");
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (el("token").value)
+          headers["X-Demo-Token"] = el("token").value;
+        const r = await fetch(path, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(data),
+          }),
+          j = await r.json();
+        if (!r.ok)
+          throw Error(
+            typeof j.detail === "string" ? j.detail : "Invalid request",
+          );
+        done(j);
+      } catch (e) {
+        show("err", e.message);
+      } finally {
+        lock(false);
+      }
+    }
+    el("parse").onclick = () => {
+      reset();
+      post(
+        "/propose",
+        { text: el("msg").value, mode: el("mode").value },
+        (j) => {
+          details = j.proposal;
+          show(
+            "proposal",
+            details
+              ? details.party +
+                  " guests · " +
+                  details.slot +
+                  " (restaurant time)"
+              : j.reason,
+          );
+        },
+      );
+    };
+    function execute() {
+      show("verdict", "Checking");
+      el("verdict").className = "tag";
+      for (const id of ["draft", "record", "reply", "trace", "stats", "raw"])
+        show(id, "");
+      post("/run", last, (j) => {
+        show("verdict", j.verdict);
+        el("verdict").className = "tag " + j.verdict;
+        show("draft", j.draft);
+        show(
+          "record",
+          (j.record
+            ? j.record.party +
+              " guests · " +
+              j.record.slot +
+              " · " +
+              j.record.status
+            : "No verified row") +
+            (j.issues.length ? "\nCheck: " + j.issues.join(", ") : ""),
+        );
+        show("reply", j.reply);
+        for (const t of j.trace) {
+          let li = document.createElement("li");
+          li.textContent = t;
+          el("trace").append(li);
+        }
+        show("stats", j.elapsed_ms + " ms · " + j.key.slice(0, 8));
+        show("raw", JSON.stringify(j, null, 2));
+      });
+    }
+    el("run").onclick = () => {
+      last = { ...details, key: crypto.randomUUID(), fault: el("fault").value };
+      execute();
+    };
+    el("retry").onclick = execute;
+  </script>
+</html>

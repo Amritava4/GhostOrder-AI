@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GhostOrder • Operations</title>
+<style>
+body{margin:auto;max-width:1120px;padding:24px 5%;background:#f1f5f1;color:#103d34;font:16px/1.5 system-ui}nav,section{display:flex;flex-wrap:wrap;align-items:center;gap:12px}nav{justify-content:space-between}h1{font:44px Georgia;margin:30px 0 12px}h2{font-size:20px}article{background:white;padding:20px;border:1px solid #d5e0d8;border-radius:15px;margin:14px 0}textarea,button,input,select{box-sizing:border-box;padding:10px 14px;border:1px solid #bccfc7;border-radius:8px;font:inherit;color:inherit;max-width:100%}button{cursor:pointer;background:#135448;color:white}button:hover{background:#0c7660}textarea{width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#285046}small{color:#47665a}a{color:inherit}#error{color:#923009}#eval{font-variant-numeric:tabular-nums}
+</style>
+<nav><strong>◈ GhostOrder / Staff desk</strong><a href="/">Reservation simulator</a></nav>
+<h1>Review requests</h1>
+<p>Use fictional requests. Check the guest’s words before approving any sandbox write.</p>
+<section><input id="key" type=password placeholder="Private desk token" aria-label="Desk token"><button id="load">Refresh queue</button><button id="suite">Run six checks</button><button id="regress">Run labeled regressions</button></section>
+<p id="error" role=alert></p><div id="eval"></div>
+<article><h2>New request</h2>
+<textarea id="msg" aria-label="Guest message">Book for 5 on 2028-01-04 at 18:30</textarea>
+<section><label><input type=checkbox id="ai"> Use Gemini for unmatched requests</label><button id="submit">Analyse</button></section>
+<hr><section><input id="thread" placeholder="Gmail thread ID" aria-label="Thread ID"><button id="import">Queue latest email</button></section>
+</article>
+<article><h2>Routing and cost</h2><small>Intake time includes extraction. Estimates use configured token rates. Unknown costs are counted separately.</small><div id="stats">Refresh the queue to load DuckDB metrics.</div></article>
+<article><h2>Failure monitoring</h2><div id="monitor">Refresh to load review and failure counts.</div></article>
+<h2>Case history</h2><div id="items"></div><script src="/desk.js"></script></html>

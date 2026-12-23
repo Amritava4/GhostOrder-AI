@@ -1,0 +1,5 @@
+pair,split,message,expected_intent,expected_party,expected_slot,mode,observed_intent,observed_party,observed_slot,notes
+1,development,Book a table for 6 on 2028-09-18 at 20:00,book,6,2028-09-18 20:00,,,,,
+1,development,Do not book a table for 6 on 2028-09-18 at 20:00,clarify,,,,,,,
+2,development,Reserve for 4 on 2028-09-19 at 18:00,book,4,2028-09-19 18:00,,,,,
+2,development,Reserve for four on 2028-09-19 at 18:00,book,4,2028-09-19 18:00,,,,,

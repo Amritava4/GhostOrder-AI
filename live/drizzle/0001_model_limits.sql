@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS model_limits (
+  bucket INTEGER PRIMARY KEY,
+  calls INTEGER NOT NULL
+);
